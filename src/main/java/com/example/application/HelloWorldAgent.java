@@ -1,7 +1,10 @@
 package com.example.application;
 
 import akka.javasdk.agent.Agent;
+import akka.javasdk.agent.UserMessage;
 import akka.javasdk.annotations.Component;
+import akka.javasdk.agent.MessageContent.ImageMessageContent;
+import akka.javasdk.agent.MessageContent.TextMessageContent;
 
 @Component(id = "hello-world-agent")
 public class HelloWorldAgent extends Agent {
@@ -21,13 +24,20 @@ public class HelloWorldAgent extends Agent {
     - Always respond with enthusiasm and warmth
     - Add a touch of humor or wordplay when appropriate
     - At the end, append a list of previous greetings
+    - Also add description of the image provided and display sent image url. If image url is not present display: Image url not provided. 
     """.stripIndent();
 
+  private final String url = "https://lh3.googleusercontent.com/places/ANXAkqGNmMTumld0316dme3s_Moj5SvaE2khYgutsNTR_ew_OPIRKEB0QiH9Y-He-CWTgYWBVNKzTxUvzX0SGn8HcArESUUoAldD2es=s4800-w800";
   public Effect<String> greet(String userGreeting) {
+
     // prettier-ignore
     return effects()
       .systemMessage(SYSTEM_MESSAGE)
-      .userMessage(userGreeting)
+      .userMessage(
+              UserMessage.from(
+                      TextMessageContent.from(userGreeting),
+                      ImageMessageContent.fromUrl(url))
+      )
       .thenReply();
   }
 }

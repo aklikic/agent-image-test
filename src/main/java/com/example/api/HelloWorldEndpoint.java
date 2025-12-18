@@ -17,20 +17,22 @@ import com.example.application.HelloWorldAgent;
 @HttpEndpoint
 public class HelloWorldEndpoint {
 
-  public record Request(String user, String text) {}
+    public record Request(String user, String text) {
+    }
 
-  private final ComponentClient componentClient;
+    private final ComponentClient componentClient;
 
-  public HelloWorldEndpoint(ComponentClient componentClient) {
-    this.componentClient = componentClient;
-  }
+    public HelloWorldEndpoint(ComponentClient componentClient) {
+        this.componentClient = componentClient;
+    }
 
-  @Post("/hello")
-  public String hello(Request request) {
-    return componentClient
-      .forAgent()
-      .inSession(request.user)
-      .method(HelloWorldAgent::greet)
-      .invoke(request.text);
-  }
+    @Post("/hello")
+    public String hello(Request request) {
+        return componentClient
+                .forAgent()
+                .inSession(request.user)
+                .method(HelloWorldAgent::greet)
+                .invoke(request.text);
+    }
 }
+
