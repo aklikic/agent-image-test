@@ -6,6 +6,11 @@ import akka.javasdk.annotations.Component;
 import akka.javasdk.agent.MessageContent.ImageMessageContent;
 import akka.javasdk.agent.MessageContent.TextMessageContent;
 
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
+import java.util.Optional;
+
 @Component(id = "hello-world-agent")
 public class HelloWorldAgent extends Agent {
 
@@ -27,17 +32,24 @@ public class HelloWorldAgent extends Agent {
     - Also add description of the image provided and display sent image url. If image url is not present display: Image url not provided. 
     """.stripIndent();
 
-  private final String url = "https://lh3.googleusercontent.com/places/ANXAkqGNmMTumld0316dme3s_Moj5SvaE2khYgutsNTR_ew_OPIRKEB0QiH9Y-He-CWTgYWBVNKzTxUvzX0SGn8HcArESUUoAldD2es=s4800-w800";
+  private final String imageLink = "https://lh3.googleusercontent.com/places/ANXAkqGNmMTumld0316dme3s_Moj5SvaE2khYgutsNTR_ew_OPIRKEB0QiH9Y-He-CWTgYWBVNKzTxUvzX0SGn8HcArESUUoAldD2es=s4800-w800";
+  private final String imageMimeType = "image/jpeg";
+  //private final String url = "https://doc.akka.io/concepts/_images/akka-agentic-platform.png";
   public Effect<String> greet(String userGreeting) {
+      URL imageUrl;
+      try {
+          imageUrl = URI.create(imageLink).toURL();
+      } catch (MalformedURLException e) {
+          throw new RuntimeException(e);
+      }
+      return effects()
+        .systemMessage(SYSTEM_MESSAGE)
+        .userMessage(
+                UserMessage.from(
+                        TextMessageContent.from(userGreeting),
+                        ImageMessageContent.fromUrl(imageUrl, ImageMessageContent.DetailLevel.AUTO, imageMimeType))
+        )
+        .thenReply();
 
-    // prettier-ignore
-    return effects()
-      .systemMessage(SYSTEM_MESSAGE)
-      .userMessage(
-              UserMessage.from(
-                      TextMessageContent.from(userGreeting),
-                      ImageMessageContent.fromUrl(url))
-      )
-      .thenReply();
   }
 }
